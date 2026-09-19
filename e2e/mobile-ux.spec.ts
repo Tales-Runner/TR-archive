@@ -91,12 +91,17 @@ test.describe("mobile archive", () => {
     test(`${width}px 헤더의 메뉴·검색·프로필이 화면 안에 들어옴`, async ({ page }) => {
       await page.setViewportSize({ width, height: 812 });
       await page.goto("/");
-      const controls = page.locator("header button:visible, header a:visible");
+      const header = page.locator("header").first();
+      await expect(header).toHaveCSS("position", "sticky");
+      const controls = header.locator("button:visible, a:visible");
       for (const control of await controls.all()) {
         const box = await control.boundingBox();
         expect(box!.x).toBeGreaterThanOrEqual(0);
         expect(box!.x + box!.width).toBeLessThanOrEqual(width);
-        expect(box!.y + box!.height).toBeLessThanOrEqual(57);
+        // Maintenance/error banners can move the entire header down.
+        const headerBox = await header.boundingBox();
+        expect(box!.y).toBeGreaterThanOrEqual(headerBox!.y);
+        expect(box!.y + box!.height).toBeLessThanOrEqual(headerBox!.y + headerBox!.height);
       }
     });
   }

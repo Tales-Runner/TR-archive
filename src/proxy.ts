@@ -19,6 +19,9 @@ import { NextRequest, NextResponse } from "next/server";
 export function proxy(request: NextRequest) {
   const nonce = generateNonce();
   const isDev = process.env.NODE_ENV === "development";
+  // Production smoke tests use next start over loopback HTTP. WebKit honors
+  // upgrade-insecure-requests there and otherwise requests all assets via TLS.
+  const isLoopback = ["localhost", "127.0.0.1", "[::1]"].includes(request.nextUrl.hostname);
 
   const csp = [
     "default-src 'self'",
@@ -37,7 +40,7 @@ export function proxy(request: NextRequest) {
     // Only the owner's local and production portfolios may embed this app. Keep X-Frame-Options:
     // DENY as the fallback for browsers without CSP frame-ancestors support.
     "frame-ancestors http://127.0.0.1:4318 https://heznpc-apply-deepgrov.vercel.app",
-    ...(isDev ? [] : ["upgrade-insecure-requests"]),
+    ...(isDev || isLoopback ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
 
   const requestHeaders = new Headers(request.headers);

@@ -94,7 +94,12 @@ export function GlobalSearch({ index }: { index: SearchEntry[] }) {
   return (
     <>
       <button
-        onClick={() => setOpen(true)}
+        onClick={(event) => {
+          // Safari does not focus buttons on pointer click. Establish the
+          // opener before the focus trap captures its restoration target.
+          event.currentTarget.focus({ preventScroll: true });
+          setOpen(true);
+        }}
         className="hidden sm:flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/40 hover:bg-white/10 transition-colors"
       >
         검색
@@ -102,7 +107,12 @@ export function GlobalSearch({ index }: { index: SearchEntry[] }) {
       </button>
 
       <button
-        onClick={() => setOpen(true)}
+        onClick={(event) => {
+          // Safari does not focus buttons on pointer click. Establish the
+          // opener before the focus trap captures its restoration target.
+          event.currentTarget.focus({ preventScroll: true });
+          setOpen(true);
+        }}
         className="sm:hidden rounded-md p-2 text-white/40 hover:bg-white/5"
         aria-label="검색"
       >
